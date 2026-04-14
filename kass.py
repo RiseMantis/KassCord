@@ -27,9 +27,6 @@ class KassBot(dc.Client):
     if message.author == self.user:
       return
     
-    if self.user.mentioned_in(message) and message.reference:
-      print("This looks like a job for me")
-    
 
 intents = dc.Intents.default()
 intents.message_content = True
