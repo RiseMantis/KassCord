@@ -6,6 +6,7 @@ import logging
 import io
 import numpy as np
 from scipy.io import wavfile
+import random
 
 load_dotenv()
 dc_token = os.getenv('DISCORD_TOKEN')
@@ -17,16 +18,7 @@ handler = logging.FileHandler(filename='discord.log',
 
 # some audio configs
 sec_per_letter = 0.2
-sample_rate = 44100
-
-class KassBot(dc.Client):
-  async def on_ready(self):
-    print(f"Logged on as {self.user}")
-  
-  async def on_message(self, message):
-    if message.author == self.user:
-      return
-    
+sample_rate = 44100    
 
 intents = dc.Intents.default()
 intents.message_content = True
@@ -63,27 +55,23 @@ async def on_message(message):
   if message.author == kass.user:
     return
   
-  if 'play' in message.content.lower() and '!play' not in message.content.lower():
-    print("You like some jazz")
-    await message.channel.send(f"{message.author.mention} You Like Jazz?")
+  if 'play' in message.content.lower():
+    if random.random() < 0.1:
+      await message.channel.send(f"{message.author.mention} You Like Jazz?")
   
   if kass.user.mentioned_in(message):
     cleaned_message = message.content.replace(f'<@!{kass.user.id}>', '').replace(f'<@{kass.user.id}>', '').strip()
     target_text = ""
-    print(f"cleaned messsage = {cleaned_message}")
     if cleaned_message:
       target_text = cleaned_message
     elif message.reference:
       replied_msg = await message.channel.fetch_message(message.reference.message_id)
       target_text = replied_msg.content
-      
-    print(f"target text = {target_text}")
     
     if target_text:  
-      print("Yessir")
       audio = getAudio(target_text)
       await message.channel.send(
-        content=f"Currently Playing: {target_text}",
+        content=f"Currently Playing: {target_text[:10]}...",
         file=dc.File(fp=audio, filename=f"{message.author}'s beat.wav")
       )
     else:
